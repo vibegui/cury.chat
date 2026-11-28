@@ -65,6 +65,18 @@ app.use("*", async (c, next) => {
 	}
 });
 
+/*
+ * Decommissioned (28/nov/2026): every page goes to vibegui.com. Only the
+ * WhatsApp webhooks and /health stay, until the number moves to its new home.
+ */
+app.use("*", async (c, next) => {
+	const { pathname } = new URL(c.req.url);
+	if (pathname.startsWith("/webhook") || pathname.startsWith("/tyxter/") || pathname === "/health") {
+		return next();
+	}
+	return c.redirect("https://vibegui.com", 301);
+});
+
 const LANDING = staticAsset(landingHtml, "text/html; charset=utf-8", CACHE_PAGE);
 app.get("/", (c) => serveStatic(LANDING, c.req.header("if-none-match")));
 
